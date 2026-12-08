@@ -5,7 +5,7 @@ Resources:
   VPC:
     Type: AWS::EC2::VPC
     Properties:
-      CidrBlock: 10.2.0.0/16
+      CidrBlock: 10.0.0.0/16
       EnableDnsSupport: true
       EnableDnsHostnames: true
       Tags:
@@ -16,7 +16,7 @@ Resources:
   SubnetAZ1a:
     Type: AWS::EC2::Subnet
     Properties:
-      CidrBlock: 10.2.0.0/24
+      CidrBlock: 10.0.0.0/20
       VpcId: !Ref VPC
       AvailabilityZone: ap-northeast-1a
       MapPublicIpOnLaunch: true
@@ -24,16 +24,16 @@ Resources:
         - Key: Name
           Value: aws-study-subnet1a
 
-  SubnetAZ1c:
-    Type: AWS::EC2::Subnet
-    Properties:
-      CidrBlock: 10.2.1.0/24
-      VpcId: !Ref VPC
-      AvailabilityZone: ap-northeast-1c
-      MapPublicIpOnLaunch: true
-      Tags:
-        - Key: Name
-          Value: aws-study-subnet1c
+  # SubnetAZ1c:
+  #   Type: AWS::EC2::Subnet
+  #   Properties:
+  #     CidrBlock: 10.2.1.0/24
+  #     VpcId: !Ref VPC
+  #     AvailabilityZone: ap-northeast-1c
+  #     MapPublicIpOnLaunch: true
+  #     Tags:
+  #       - Key: Name
+  #         Value: aws-study-subnet1c
 
   # InternetGateway
   InternetGateway:
@@ -91,10 +91,10 @@ Resources:
           FromPort: 80
           ToPort: 80
           CidrIp: 0.0.0.0/0          
-        - IpProtocol: tcp
-          FromPort: 22
-          ToPort: 22
-          CidrIp: 0.0.0.0/0
+        - Parameters:
+           AllowedSshCidr:
+            Type: String
+          CidrIp: !Ref AllowedSshCidr 
         - IpProtocol: tcp
           FromPort: 8080
           ToPort: 8080
@@ -128,12 +128,12 @@ Resources:
     Type: AWS::EC2::Instance
     Properties:
       # Amazon Linux 2023 の最新AMIをSSMパラメータストアから取得
-      ImageId: !Sub "resolve:ssm:/aws/service/ami-amazon-Linux-latest/a12023-ami-kernei-default-x86_64"
+      ImageId: !Sub "resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
       InstanceType: t3.micro
       SubnetId: !Ref SubnetAZ1a
       DisableApiTermination: false
-      InstanceInitiatedShutdownBehavior: strop
-      KeyName: koujienami
+      InstanceInitiatedShutdownBehavior: stop
+      KeyName: kkkk
       Monitoring: false
       SecurityGroupIds:
         - !Ref SecurityGroupEC2
@@ -153,12 +153,12 @@ Resources:
       StorageType: gp2
       BackupRetentionPeriod: 1
       MasterUsername: root
-      MasterUserPassword: rootroot
+      ManageMasterUserPassword: true
       PreferredBackupWindow: 15:00-16:00
       PreferredMaintenanceWindow: sun:18:00-sun:19:00
       DBName: awsstudy
       Engine: mysql
-      EngineVersion: 8.0.41
+      EngineVersion: 8.4.5
       LicenseModel: general-public-license
       DBSubnetGroupName: !Ref DBSubnetGroup
       VPCSecurityGroups:
@@ -181,15 +181,14 @@ Resources:
     Properties:
       Name: aws-study-elb
       SecurityGroups:
-        -  !Ref SecurityGroupEC2
-      subnets:
-        -  !Ref SubnetAZ1a
-        -  !Ref SubnetAZ1c
+        - !Ref SecurityGroupEC2
+      Subnets:
+        - !Ref SubnetAZ1a
+        - !Ref SubnetAZ1c
       Tags:
-        -  key: Name
-           Value: aws-study-elb    
+        - Key: Name
+          Value: aws-study-elb    
  
-  
   ELBTargetGroup:
     Type: AWS::ElasticLoadBalancingV2::TargetGroup
     Properties:
@@ -222,5 +221,9 @@ Resources:
           Type: forward
       Port: 80
       Protocol: HTTP
+
+
+
+  
 
 
