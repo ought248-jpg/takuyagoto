@@ -172,11 +172,13 @@ Resources:
   DBSubnetGroup:
     Type: AWS::RDS::DBSubnetGroup
     Properties:
-      DBSubnetGroupDescription: Created from the RDS Management Console
+      DBSubnetGroupDescription: aws-study RDS subnet group (2 AZ)
       SubnetIds:
-        - !Ref PublicSubnetA
-        - !Ref PublicSubnetC
-
+        - !Ref PrivateSubnetA
+        - !Ref PrivateSubnetC
+      Tags:
+        - Key: Name
+          Value: aws-study-cfn-db-subnet-group
 
   StudyRds:
     Type: AWS::RDS::DBInstance
