@@ -139,33 +139,7 @@ Resources:
       UserData:
         Fn::Base64:
           Fn::Sub: |
-            #!/bin/bash
-            set -xe
-            dnf install -y java-21-amazon-corretto-devel git mariadb105
-            dd if=/dev/zero of=/swapfile bs=1M count=2048
-            chmod 600 /swapfile
-            mkswap /swapfile
-            swapon /swapfile
-            cd /opt
-            git clone https://github.com/koujienami/aws-study.git
-            cd /opt/aws-study
-            mysql -h ${StudyRds.Endpoint.Address} -u root -p${DBPassword} awsstudy < src/main/resources/create.sql
-            sed -i "s#localhost:3306#${StudyRds.Endpoint.Address}:3306#" src/main/resources/application.properties
-            sed -i "s#=rootroot#=${DBPassword}#" src/main/resources/application.properties
-            chmod +x gradlew
-            ./gradlew build -x test
-            cat > /etc/systemd/system/awsstudy.service <<'UNIT'
-            [Unit]
-            Description=aws-study
-            After=network.target
-            [Service]
-            ExecStart=/usr/bin/java -jar /opt/aws-study/build/libs/demo-0.0.1-SNAPSHOT.war
-            Restart=always
-            [Install]
-            WantedBy=multi-user.target
-            UNIT
-            systemctl daemon-reload
-            systemctl enable --now awsstudy
+
       Tags:
         - Key: Name
           Value: aws-study-cfn-ec2
