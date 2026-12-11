@@ -311,3 +311,79 @@ Outputs:
   AlbDns:
     Description: ALB DNS (browser/curl target)
     Value: !GetAtt StudyAlb.DNSName
+
+  # CloudWatch Alarm
+  EC2CPUAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: "aws-study-ec2cpu-alarm"
+      AlarmDescription: "CPU Alarm 3%"
+      Namespace: "AWS/EC2"
+      MetricName: "CPUUtilization"
+      Dimensions:
+        - Name: InstanceId
+          Value: !Ref EC2
+      Statistic: Average
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 3
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Name
+          Value: !Sub "${NamePrefix}-ec2cpu-alarm"
+
+  # WAF WebACL
+  WebACL:
+    Type: AWS::WAFv2::WebACL
+    Properties:
+      Name: !Sub "${NamePrefix}-waf"
+      Description: "ALB protection using Core rule set"
+      Scope: REGIONAL
+      DefaultAction:
+        Allow: {}
+      VisibilityConfig:
+        SampledRequestsEnabled: true
+        CloudWatchMetricsEnabled: true
+        MetricName: !Sub "${NamePrefix}-waf"
+      Rules:
+        - Name: CoreRuleSet
+          Priority: 1
+          OverrideAction:
+            None: {}
+          Statement:
+            ManagedRuleGroupStatement:
+              VendorName: AWS
+              Name: AWSManagedRulesCommonRuleSet
+          VisibilityConfig:
+            SampledRequestsEnabled: true
+            CloudWatchMetricsEnabled: true
+            MetricName: !Sub "${NamePrefix}-core-rules"
+      Tags:
+        - Key: Name
+          Value: !Sub "${NamePrefix}-waf"
+
+  # WAF WebACLをALBに関連付け
+  WebACLAssociation:
+    Type: AWS::WAFv2::WebACLAssociation
+    Properties:
+      ResourceArn: !Ref ALB
+      WebACLArn: !GetAtt WebACL.Arn
+
+  # CloudWatch Logsグループ（WAF WebACL用）
+  WAFLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "aws-waf-logs-${NamePrefix}-waf"
+      RetentionInDays: 7
+      Tags:
+        - Key: Name
+          Value: !Sub "${NamePrefix}-waf-loggroup"
+
+  # WAF ログ設定
+  WAFLoggingConfiguration:
+    Type: AWS::WAFv2::LoggingConfiguration
+    Properties:
+      ResourceArn: !GetAtt WebACL.Arn
+      LogDestinationConfigs:
+        - !GetAtt WAFLogGroup.Arn    
