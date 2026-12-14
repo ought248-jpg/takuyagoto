@@ -137,11 +137,18 @@ Resources:
       GroupDescription: aws-study EC2 SG (app 8080 from ALB only, no SSH)
       VpcId: !Ref StudyVpc
       SecurityGroupIngress:
-        # SSH(22)??????8080?ALB SG???????????????????????
+        # SSH(22)は開けない。8080はALB SGからのみ許可（インターネットへ直接は晒さない）
         - IpProtocol: tcp
           FromPort: 8080
           ToPort: 8080
           SourceSecurityGroupId: !Ref AlbSecurityGroup
+      SecurityGroupEgress:
+        # SSM、dnfリポジトリ、GitHubへのHTTPS通信用
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+        
       Tags:
         - Key: Name
           Value: aws-study-cfn-ec2-sg
@@ -178,7 +185,7 @@ Resources:
       UserData:
         Fn::Base64:
           Fn::Sub: |
-            # !/bin/bash
+            #!/bin/bash
             set -xe
             dnf install -y java-21-amazon-corretto-devel git mariadb105
             dd if=/dev/zero of=/swapfile bs=1M count=2048
