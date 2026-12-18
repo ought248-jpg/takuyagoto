@@ -14,13 +14,13 @@ CloudFormationで設計・構築したMulti-AZ構成をベースに、Terraform�
 │ VPC (10.0.0.0/16)          │                                       │
 │                            ▼                                       │
 │   ┌───────────────────────────────────────────────────────────┐    │
-│   │              ALB (internet-facing, 複数AZに跨る)          │    │
+│   │              ALB (internet-facing, 複数AZに跨る)           │    │
 │   └───────────────┬───────────────────────────┬───────────────┘    │
 │                   │                           │                    │
 │  ┌────────────────┼──────────┐  ┌─────────────┼─────────────┐      │
 │  │ Public Subnet A (AZ-a)    │  │ Public Subnet C (AZ-c)    │      │
-│  │  - ALB ノード             │  │  - ALB ノード             │      │
-│  │  - NAT Gateway + EIP      │  │  - (NAT Gateway ※任意)    │      │
+│  │  - ALB ノード              │  │  -ALB ノード              │      │
+│  │  - NAT Gateway + EIP      │  │  -NAT Gateway             │      │
 │  └────────────────┬──────────┘  └─────────────┬─────────────┘      │
 │                   │ (HTTP:80)                 │ (HTTP:80)          │
 │                   ▼                           ▼                    │
@@ -32,14 +32,15 @@ CloudFormationで設計・構築したMulti-AZ構成をベースに、Terraform�
 │            │ (MySQL:3306)                 │ (MySQL:3306)           │
 │            ▼                              ▼                        │
 │  ┌───────────────────────────┐  ┌───────────────────────────┐      │
-│  │ DB Subnet A (AZ-a, Private)│ │ DB Subnet C (AZ-c, Private)│     │
-│  │  - RDS MySQL 8.4 (Primary)│  │  - RDS (Standby ※Multi-AZ時)│    │
+│  │ DB Subnet A (AZ-a, Private)│ │ DB Subnet C AZ-c, Private │      │
+│  │  - RDS MySQL 8.4 (Primary)│  │ RDS Standby ※Multi-AZ    │      │
 │  └───────────────────────────┘  └───────────────────────────┘      │
 │                                                                    │
-│  ※ EC2 → インターネット(dnf更新等): Private → NAT GW → IGW        │
+│  ※ EC2 → インターネット(dnf更新等): Private → NAT GW → IGW          │  
 └────────────────────────────────────────────────────────────────────┘
 
-│       ▼ (Metrics / Status Check)[CloudWatch Alarms] ──▶ [SNS Topic] ──▶ [Email Notification].├── .gitignore                 # .terraform/, *.tfstate, *.tfvars 等の除外設定├── README.md                  
+│       ▼ (Metrics / Status Check)[CloudWatch Alarms] ──▶ [SNS Topic] ──▶ [Email Notification].├── .gitignore                 
+   # .terraform/, *.tfstate, *.tfvars 等の除外設定├── README.md                  
    # 本ドキュメント├── variables.tf               
    # プロジェクト名・CIDR・DB認証情報・通知先等の変数定義├── outputs.tf                 
    # ALBのDNS名・RDSエンドポイントの出力定義├── vpc.tf                     
