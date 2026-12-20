@@ -30,7 +30,7 @@ variable "db_name" {
 variable "db_username" {
   description = "RDSのマスターユーザー名"
   type        = string
-  default     = "admin"
+  default     = "root"
 }
 
 variable "db_password" {
