@@ -1,3 +1,0 @@
-project_name = "aws-study"
-db_password  = "CHANGE_ME_STRONG_PASSWORD"
-alert_email  = "your-email@example.com"
