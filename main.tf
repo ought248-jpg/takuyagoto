@@ -7,14 +7,6 @@ terraform {
     }
   }
 
-
-backend "s3" {
-    bucket = "実際のS3バケット名"
-    key    = "chapter-6/prod/terraform.tfstate"
-    region = "ap-northeast-1"
-  }
-}
-
 provider "aws" {
   region = "ap-northeast-1"
 }
